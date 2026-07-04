@@ -1,0 +1,9 @@
+# 13-level temperature/specific-humidity retrieval loss.
+_target_: src.losses.retrieval_tq_loss.RetrievalTQLoss
+type: mse        # mse | huber | l1
+delta: 0.1
+w_t: 1.0
+w_q: 1.0
+pressure_levels: [50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 850, 925, 1000]
+level_weights: null
+q_log_transform: false

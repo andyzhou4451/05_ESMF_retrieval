@@ -1,0 +1,18 @@
+# 路径配置
+# root目录 (由pyrootutils在train.py中自动设置)
+root_dir: ${oc.env:PROJECT_ROOT}
+
+# 数据目录 (用户需要根据实际情况设置)
+era5_hr_dir: /mnt/xichen/data/era5_np721x1440_level13_merged/
+era5_lr_dir: /mnt/xichen/data/era5_np181x360_level13_merged/
+scale_dir: /mnt/xichen/data/era5_np181x360_level13_merged/normalized_mean_std
+obs_dir: /mnt/xichen/data/observation_npy_1.0deg
+
+# 日志目录
+log_dir: ${paths.root_dir}/logs
+
+# 输出目录 (由hydra动态生成)
+output_dir: ${hydra:runtime.output_dir}
+
+# 工作目录
+work_dir: ${hydra:runtime.cwd}

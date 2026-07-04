@@ -1,0 +1,56 @@
+# ESFM-style XiChen retrieval model.
+_target_: src.models.retrieval.esfm_xichen_retrieval.ESFMXichenRetrieval
+
+architecture: esfm_xichen_retrieval
+backbone: esfm_swin_unet
+sensors:
+  satellite: [atms, amsua, mhs, hrs4]
+  conventional: [gdas_prebufr]
+pressure_levels: [50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 850, 925, 1000]
+target_vars: [
+  "t-50", "t-100", "t-150", "t-200", "t-250", "t-300", "t-400", "t-500", "t-600", "t-700", "t-850", "t-925", "t-1000",
+  "q-50", "q-100", "q-150", "q-200", "q-250", "q-300", "q-400", "q-500", "q-600", "q-700", "q-850", "q-925", "q-1000"
+]
+output_grid: [181, 360]
+output_channels: 26
+output_layout: channels   # channels -> [B,26,H,W]; profile -> [B,2,13,H,W]
+
+use_variable_tokenization: true
+use_sensor_embedding: true
+use_missing_mask: true
+use_axial_attention: true
+
+model_size: base
+model_sizes:
+  tiny:
+    embed_dim: 128
+    depths: [2, 2, 2]
+    num_heads: [4, 4, 8]
+    patch_size: 4
+    window_size: 6
+  base:
+    embed_dim: 256
+    depths: [2, 2, 6, 2]
+    num_heads: [4, 8, 8, 16]
+    patch_size: 4
+    window_size: 6
+  esfm_like:
+    embed_dim: 512
+    depths: [2, 2, 18, 2]
+    num_heads: [8, 8, 16, 32]
+    patch_size: 4
+    window_size: 6
+
+latent_variables: 8
+tokens_per_sensor: 4
+max_variables: 512
+max_times: 64
+axial_depth: 1
+mlp_ratio: 4.0
+dropout: 0.0
+
+pretrained:
+  mode: none          # none | load_backbone | load_full_then_replace_head
+  path: null
+  strict: false
+  freeze_backbone: false

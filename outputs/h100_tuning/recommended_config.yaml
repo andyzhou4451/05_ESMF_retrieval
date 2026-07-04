@@ -1,0 +1,490 @@
+datamodule:
+  _target_: src.datamodules.retrieval.esfm_retrieval_datamodule.ESFMRetrievalDataModule
+  obs_dir: ${paths.obs_dir}
+  era5_dir: ${paths.era5_dir}
+  scale_dir: ${paths.scale_dir}
+  sensors:
+    satellite:
+    - atms
+    - amsua
+    - mhs
+    - hrs4
+    conventional:
+    - gdas_prebufr
+  target_vars:
+  - t-50
+  - t-100
+  - t-150
+  - t-200
+  - t-250
+  - t-300
+  - t-400
+  - t-500
+  - t-600
+  - t-700
+  - t-850
+  - t-925
+  - t-1000
+  - q-50
+  - q-100
+  - q-150
+  - q-200
+  - q-250
+  - q-300
+  - q-400
+  - q-500
+  - q-600
+  - q-700
+  - q-850
+  - q-925
+  - q-1000
+  pressure_levels:
+  - 50
+  - 100
+  - 150
+  - 200
+  - 250
+  - 300
+  - 400
+  - 500
+  - 600
+  - 700
+  - 850
+  - 925
+  - 1000
+  era5_vars:
+  - t2m
+  - u10
+  - v10
+  - msl
+  - z-50
+  - z-100
+  - z-150
+  - z-200
+  - z-250
+  - z-300
+  - z-400
+  - z-500
+  - z-600
+  - z-700
+  - z-850
+  - z-925
+  - z-1000
+  - u-50
+  - u-100
+  - u-150
+  - u-200
+  - u-250
+  - u-300
+  - u-400
+  - u-500
+  - u-600
+  - u-700
+  - u-850
+  - u-925
+  - u-1000
+  - v-50
+  - v-100
+  - v-150
+  - v-200
+  - v-250
+  - v-300
+  - v-400
+  - v-500
+  - v-600
+  - v-700
+  - v-850
+  - v-925
+  - v-1000
+  - t-50
+  - t-100
+  - t-150
+  - t-200
+  - t-250
+  - t-300
+  - t-400
+  - t-500
+  - t-600
+  - t-700
+  - t-850
+  - t-925
+  - t-1000
+  - q-50
+  - q-100
+  - q-150
+  - q-200
+  - q-250
+  - q-300
+  - q-400
+  - q-500
+  - q-600
+  - q-700
+  - q-850
+  - q-925
+  - q-1000
+  grid_shape:
+  - 181
+  - 360
+  obs_window:
+    start_hours: -12
+    end_hours: 0
+  dt_obs: 3
+  dt_data: 6
+  lookahead: false
+  include_auxiliary: true
+  q_log_transform: false
+  strict_time_matching: true
+  require_scale: true
+  qc:
+    microwave_bt_range:
+    - 0
+    - 400
+    infrared_bt_range:
+    - 0
+    - 400
+    humidity_range:
+    - 0
+    - 1
+    wind_range:
+    - -150
+    - 150
+    temperature_range:
+    - 150
+    - 350
+    pressure_range_hpa:
+    - 0.5
+    - 1100
+    height_range_m:
+    - 0
+    - 60000
+  seed: 1024
+  batch_size: 16
+  num_workers: 12
+  shuffle: true
+  pin_memory: true
+  prefetch_factor: 4
+  start_train_year: 2016
+  start_val_year: 2022
+  start_test_year: 2023
+  end_year: 2024
+  debug: ${debug}
+  debug_num_samples: 8
+  persistent_workers: true
+model:
+  _target_: src.models.retrieval.esfm_xichen_retrieval.ESFMXichenRetrieval
+  architecture: esfm_xichen_retrieval
+  backbone: esfm_swin_unet
+  sensors:
+    satellite:
+    - atms
+    - amsua
+    - mhs
+    - hrs4
+    conventional:
+    - gdas_prebufr
+  pressure_levels:
+  - 50
+  - 100
+  - 150
+  - 200
+  - 250
+  - 300
+  - 400
+  - 500
+  - 600
+  - 700
+  - 850
+  - 925
+  - 1000
+  target_vars:
+  - t-50
+  - t-100
+  - t-150
+  - t-200
+  - t-250
+  - t-300
+  - t-400
+  - t-500
+  - t-600
+  - t-700
+  - t-850
+  - t-925
+  - t-1000
+  - q-50
+  - q-100
+  - q-150
+  - q-200
+  - q-250
+  - q-300
+  - q-400
+  - q-500
+  - q-600
+  - q-700
+  - q-850
+  - q-925
+  - q-1000
+  output_grid:
+  - 181
+  - 360
+  output_channels: 26
+  output_layout: channels
+  use_variable_tokenization: true
+  use_sensor_embedding: true
+  use_missing_mask: true
+  use_axial_attention: true
+  model_size: base
+  model_sizes:
+    tiny:
+      embed_dim: 128
+      depths:
+      - 2
+      - 2
+      - 2
+      num_heads:
+      - 4
+      - 4
+      - 8
+      patch_size: 4
+      window_size: 6
+    base:
+      embed_dim: 256
+      depths:
+      - 2
+      - 2
+      - 6
+      - 2
+      num_heads:
+      - 4
+      - 8
+      - 8
+      - 16
+      patch_size: 4
+      window_size: 6
+    esfm_like:
+      embed_dim: 512
+      depths:
+      - 2
+      - 2
+      - 18
+      - 2
+      num_heads:
+      - 8
+      - 8
+      - 16
+      - 32
+      patch_size: 4
+      window_size: 6
+  latent_variables: 8
+  tokens_per_sensor: 4
+  max_variables: 512
+  max_times: 64
+  axial_depth: 1
+  mlp_ratio: 4.0
+  dropout: 0.0
+  pretrained:
+    mode: none
+    path: null
+    strict: false
+    freeze_backbone: false
+  patch_size: 8
+loss_fn:
+  _target_: src.losses.retrieval_tq_loss.RetrievalTQLoss
+  type: mse
+  delta: 0.1
+  w_t: 1.0
+  w_q: 1.0
+  pressure_levels:
+  - 50
+  - 100
+  - 150
+  - 200
+  - 250
+  - 300
+  - 400
+  - 500
+  - 600
+  - 700
+  - 850
+  - 925
+  - 1000
+  level_weights: null
+  q_log_transform: false
+paths:
+  root_dir: ${hydra:runtime.cwd}
+  obs_dir: /public02/data/Observation/observation_npy/
+  era5_dir: /public02/data/era5_np181x360_level13
+  era5_lr_dir: /public02/data/era5_np181x360_level13
+  scale_dir: /public02/data/era5_np181x360_level13/normalized_mean_std
+  log_dir: ${paths.root_dir}/tensorboard/${task_name}
+  output_dir: ${paths.root_dir}/outputs/h100_single_gpu
+  work_dir: ${hydra:runtime.cwd}
+hydra:
+  run:
+    dir: ${paths.log_dir}/${task_name}/runs
+  sweep:
+    dir: ${paths.log_dir}/${task_name}/multiruns
+    subdir: ${hydra.job.num}
+  verbose: true
+pipeline:
+  _target_: src.pipeline.retrieval.trainer.RetrievalTrainer
+training:
+  epochs: 100
+  seed: 1024
+  resume_ckpt: true
+  lr: 0.0005908060857213804
+  betas:
+  - 0.9
+  - 0.95
+  weight_decay: 0.0001
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  fused_adamw: true
+  limit_train_batches: null
+  limit_val_batches: null
+  warmup_epochs: 5
+  scheduler_type: cosine_warmup
+  find_unused_parameters: false
+  gradient_as_bucket_view: true
+  bucket_cap_mb: 100
+  static_graph: false
+  use_amp: true
+  precision:
+    type: fp16
+  device: cuda
+  allow_tf32: true
+  cudnn_benchmark: true
+  float32_matmul_precision: high
+  deterministic: false
+  compile:
+    enabled: true
+    mode: max-autotune
+    fullgraph: false
+    dynamic: false
+  profile: false
+  single_gpu: true
+  distributed: false
+  max_epochs: 100
+  max_steps: null
+  grad_clip_norm: 1.0
+  warmup_steps: 2000
+  min_lr_ratio: 0.05
+  log_every_n_steps: 20
+  validate_every_n_epochs: 1
+  save_every_n_epochs: 1
+  performance:
+    enabled: true
+    log_every_n_steps: 20
+    output_dir: ${paths.root_dir}/outputs/logs
+    synchronize_timing: false
+task_name: esfm_xichen_tq13_h100_single_gpu
+seed: 1024
+debug: false
+distributed: false
+hardware:
+  gpu: H100_80GB
+  single_gpu: true
+  distributed: false
+  device: cuda:0
+  target_memory_utilization: 0.88
+  max_memory_utilization: 0.94
+  min_free_memory_gb: 4
+  benchmark_steps: 30
+  warmup_steps: 10
+precision:
+  amp: true
+  amp_dtype: bf16
+  allow_tf32: true
+  matmul_precision: high
+  channels_last: true
+  compile: true
+  compile_mode: max-autotune
+optimizer:
+  name: AdamW
+  lr: 0.0005908060857213804
+  weight_decay: 0.0001
+  betas:
+  - 0.9
+  - 0.95
+  eps: 1.0e-08
+scheduler:
+  name: cosine
+  warmup_steps: 2000
+  min_lr_ratio: 0.05
+tuning:
+  enabled: true
+  method: quasi_random
+  seed: 1024
+  batch_size_candidates:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  patch_size_candidates:
+  - 4
+  - 6
+  - 8
+  num_workers_candidates:
+  - 4
+  - 8
+  - 12
+  - 16
+  prefetch_factor_candidates:
+  - 2
+  - 4
+  - 8
+  pin_memory_candidates:
+  - true
+  persistent_workers_candidates:
+  - true
+  precision_candidates:
+  - bf16
+  - fp16
+  - fp32
+  channels_last_candidates:
+  - true
+  - false
+  compile_candidates:
+  - true
+  - false
+  max_trials: 72
+  lr_sweep:
+    enabled: true
+    num_trials: 12
+    min_lr: 1.0e-06
+    max_lr: 0.003
+    scale: log
+    short_run_steps: 500
+  weight_decay_sweep:
+    enabled: true
+    values:
+    - 0.0
+    - 1.0e-05
+    - 3.0e-05
+    - 0.0001
+    - 0.0003
+    - 0.001
+  warmup_sweep:
+    enabled: true
+    values:
+    - 0
+    - 500
+    - 1000
+    - 2000
+    - 4000
+  gradient_clip_sweep:
+    enabled: true
+    values:
+    - null
+    - 1.0
+    - 5.0
+  objective:
+    primary: val_global_rmse
+    secondary:
+    - samples_per_second
+    - stability
+    - memory_utilization
+    - train_loss
+synthetic_height: 8
+synthetic_width: 8

@@ -1,0 +1,2 @@
+# Retrieval trainer.
+_target_: src.pipeline.retrieval.trainer.RetrievalTrainer
